@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KWAGALA PEWOSA | Kireka Digital Passbook</title>
+<style>
+  :root {
+    --bg: #071229;
+    --bg-accent: #0f234a;
+    --card: #ffffff;
+    --card-elevated: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --gold: #F59E0B;
+    --gold-light: #FEF3C7;
+    --gold-grad: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    --navy-grad: linear-gradient(135deg, #0A1A3A 0%, #162E5C 100%);
+    --green: #10B981;
+    --wa: #25D366;
+    --red: #EF4444;
+    --input-bg: #f1f5f9;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #050b18;
+      --bg-accent: #0c1933;
+      --card: #0f1c36;
+      --card-elevated: #162647;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e335c;
+      --gold-light: rgba(245, 158, 11, 0.15);
+      --input-bg: #162647;
+      --shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: #071229;
+    background: radial-gradient(circle at top, var(--bg-accent), var(--bg));
+    color: var(--text);
+    margin: 0;
+    padding: 14px;
+    min-height: 100vh;
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .brand-header { text-align: center; margin-bottom: 16px; }
+  .brand-logo {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--gold-grad); color: #000; font-weight: 900;
+    padding: 4px 12px; border-radius: 999px; font-size: 11px; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .brand-title { color: #fff; font-size: 23px; font-weight: 800; margin: 0; letter-spacing: 0.4px; }
+  .brand-sub { color: #94a3b8; font-size: 12px; margin: 3px 0 0; }
+
+  .card {
+    background: var(--card);
+    color: var(--text);
+    padding: 18px;
+    border-radius: 18px;
+    margin: 12px 0;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .passbook-card {
+    border: 2px dashed var(--gold);
+    position: relative;
+    overflow: hidden;
+  }
+  .passbook-card::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--gold-grad);
+  }
+  .passbook-ribbon {
+    display: inline-block;
+    background: var(--gold-light);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    font-weight: 800;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+  }
+
+  button {
+    width: 100%;
+    padding: 13px 14px;
+    margin-top: 8px;
+    border-radius: 11px;
+    border: none;
+    background: var(--gold-grad);
+    color: #000;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.98); opacity: 0.9; }
+  button.navy { background: var(--navy-grad); color: #fff; border: 1px solid #28457d; }
+  button.wa { background: var(--wa); color: #fff; }
+  button.green { background: var(--green); color: #fff; }
+  button.red { background: var(--red); color: #fff; }
+  button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  button.sm { padding: 8px 10px; font-size: 12px; width: auto; margin-top: 0; border-radius: 8px; }
+
+  .pin-input {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 12px;
+    font-weight: 800;
+    padding: 14px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metric-box {
+    background: var(--card-elevated);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 13px;
+  }
+  .metric-box.gold { background: var(--gold-grad); color: #000; border: none; }
+  .metric-box.navy { background: var(--navy-grad); color: #fff; border: 1px solid #2b4780; }
+  .metric-label { font-size: 11px; font-weight: 700; opacity: 0.85; text-transform: uppercase; }
+  .metric-val { font-size: 17px; font-weight: 900; margin-top: 4px; display: block; }
+
+  .nav-tabs { display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: 13px; border: 1px solid var(--border); margin: 12px 0; }
+  .nav-tabs button { margin: 0; padding: 9px 6px; font-size: 12px; background: transparent; color: var(--muted); border-radius: 9px; }
+  .nav-tabs button.active { background: var(--gold-grad); color: #000; }
+
+  .member-item {
+    background: var(--card-elevated);
+    border: 1px solid var(--border);
+    padding: 13px;
+    border-radius: 13px;
+    margin-bottom: 10px;
+  }
+  .chart-track { background: var(--border); height: 8px; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+  .chart-fill { background: var(--gold-grad); height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .flex-row { display: flex; gap: 6px; align-items: center; }
+  .flex-row > * { flex: 1; }
+  .small { font-size: 12px; color: var(--muted); }
+  .pill { background: var(--navy-grad); color: var(--gold); padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .hidden { display: none !important; }
+  .banner-warn { background: rgba(239,68,68,0.15); border: 1px solid var(--red); color: var(--red); padding: 10px; border-radius: 10px; font-size: 13px; text-align: center; margin: 8px 0; font-weight: 600; }
+  .banner-info { background: var(--gold-light); border: 1px solid var(--gold); color: var(--text); padding: 10px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; }
+  .save-bar { background: rgba(16,185,129,0.15); border: 1px solid var(--green); padding: 10px 12px; border-radius: 13px; margin-bottom: 12px; }
+
+  /* On-screen Toast Notification (Replaces blocked browser alerts) */
+  #toastBox {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid var(--gold);
+    padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    max-width: 92%; text-align: center;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 8px 4px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 4px; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<div id="toastBox" class="hidden"></div>
+
+<!-- BROWSER COMPATIBILITY WARNING (Hidden automatically once JS runs properly) -->
+<div id="viewerWarning" class="card" style="border:2px solid #EF4444; background:#fff; color:#111">
+  <h3 style="color:#EF4444; margin:0 0 6px">Open in Chrome or Safari</h3>
+  <p style="font-size:13px; margin:0; line-height:1.5">
+    If buttons do not respond, your phone's built-in file preview is blocking scripts.
+    Tap the <strong>3 dots (⋮)</strong> at the top corner and select <strong>"Open with Chrome"</strong> (or Safari).
+  </p>
+</div>
+
+<!-- ==================== 1. FIRST-TIME SETUP ==================== -->
+<div id="screenSetup">
+  <div class="brand-header" style="margin-top:16px">
+    <div class="brand-logo">Initial Group Configuration</div>
+    <h1 class="brand-title">KWAGALA PEWOSA</h1>
+    <p class="brand-sub">Save Together, Grow Together • Kireka</p>
+  </div>
+
+  <div class="card passbook-card">
+    <span class="passbook-ribbon">Security Setup</span>
+    <h3 style="margin:8px 0 4px">Create Master Committee PINs</h3>
+    <p class="small">Set two different 4-digit PINs before adding members.</p>
+
+    <div id="setupError" class="banner-warn hidden"></div>
+
+    <label>General System PIN (Chairman & Secretaries - View Only)</label>
+    <input type="tel" id="initGenPin" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 1111">
+
+    <label>Secretary Editing PIN (Add, Edit & Erase Records)</label>
+    <input type="tel" id="initEditPin" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 2222">
+
+    <button id="btnSaveSetup" type="button" onclick="completeSetup()">Save PINs & Launch Passbook</button>
+  </div>
+</div>
+
+<!-- ==================== 2. LOGIN SCREEN ==================== -->
+<div id="screenLogin" class="hidden">
+  <div class="brand-header" style="margin-top:20px">
+    <div class="brand-logo">Kireka Savings Group</div>
+    <h1 class="brand-title">KWAGALA PEWOSA</h1>
+    <p class="brand-sub">Save Together, Grow Together</p>
+  </div>
+
+  <div class="card passbook-card">
+    <div class="flex-between">
+      <span class="passbook-ribbon">Member & Committee Login</span>
+      <span class="small" id="syncBadge">● Ready</span>
+    </div>
+
+    <div id="lockoutBanner" class="banner-warn hidden"></div>
+
+    <label style="text-align:center; margin-top:14px">Enter Your 4-Digit PIN</label>
+    <input type="tel" id="pinEntry" class="pin-input" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••"
+           onkeyup="if(event.key==='Enter') processLogin()">
+
+    <button id="btnLoginSubmit" type="button" onclick="processLogin()">Open Account</button>
+
+    <p class="small" style="text-align:center; margin-top:14px; line-height:1.5">
+      <strong>Members:</strong> Enter your personal 4-digit PIN to check your private balance.<br>
+      <strong>Leadership:</strong> Enter General PIN or Secretary Editing PIN.
+    </p>
+  </div>
+</div>
+
+<!-- ==================== 3. MEMBER PRIVATE PASSBOOK ==================== -->
+<div id="screenMember" class="hidden">
+  <div class="flex-between" style="margin-bottom:10px">
+    <div class="brand-logo" style="margin:0">KWAGALA PEWOSA • KIREKA</div>
+    <button type="button" class="sm ghost" style="color:#fff; border-color:#334155" onclick="logout()">Lock Passbook</button>
+  </div>
+
+  <div class="card passbook-card">
+    <div class="flex-between">
+      <span class="passbook-ribbon">Official Member Passbook</span>
+      <span class="pill" id="memViewPinBadge">PIN: ****</span>
+    </div>
+
+    <h2 id="memViewName" style="margin:12px 0 2px; font-size:22px">Member Name</h2>
+    <div class="small" id="memViewPhone" style="margin-bottom:14px">Phone</div>
+
+    <div class="metric-box gold" style="margin-bottom:10px">
+      <span class="metric-label">My Total Savings Balance</span>
+      <span class="metric-val" id="memViewSavings" style="font-size:24px">UGX 0</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="metric-box">
+        <span class="metric-label">Last Deposit</span>
+        <span class="metric-val" id="memViewLastDep" style="font-size:14px">None yet</span>
+      </div>
+      <div class="metric-box navy">
+        <span class="metric-label">My Loan Balance</span>
+        <span class="metric-val" id="memViewLoan" style="font-size:14px; color:var(--gold)">UGX 0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 6px; font-size:16px">My Account Statement</h3>
+    <p class="small" style="margin:0 0 8px">Updated by the secretary whenever you bring money.</p>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Description</th><th style="text-align:right">Amount</th></tr>
+      </thead>
+      <tbody id="memViewHistory"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== 4. GROUP DASHBOARD ==================== -->
+<div id="screenGroup" class="hidden">
+  <div class="flex-between" style="margin-bottom:10px">
+    <div>
+      <h1 class="brand-title" style="font-size:19px; text-align:left">KWAGALA PEWOSA</h1>
+      <span class="small" id="roleBadge" style="color:var(--gold); font-weight:700">General Read-Only View</span>
+    </div>
+    <div class="flex-row" style="flex:0; gap:6px">
+      <button type="button" id="btnUnlockEdit" class="sm" onclick="toggleUnlockBox()">Unlock Editing</button>
+      <button type="button" class="sm ghost" style="color:#fff; border-color:#334155" onclick="logout()">Exit</button>
+    </div>
+  </div>
+
+  <!-- INLINE UNLOCK EDITING BOX (No blocked prompt popups) -->
+  <div id="inlineUnlockBox" class="card passbook-card hidden">
+    <span class="passbook-ribbon">Secretary Verification</span>
+    <label>Enter Secretary Editing PIN</label>
+    <div class="flex-row">
+      <input type="tel" id="inlineEditPinInput" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••">
+      <button type="button" class="sm" onclick="verifyInlineEditPin()">Unlock</button>
+      <button type="button" class="sm ghost" onclick="toggleUnlockBox()">Cancel</button>
+    </div>
+    <div id="inlineUnlockError" class="banner-warn hidden"></div>
+  </div>
+
+  <!-- PERMANENT SAVE BAR -->
+  <div class="save-bar flex-between">
+    <div>
+      <strong style="font-size:12px; color:var(--green); display:block" id="saveStatusText">✓ Data Saved on Device</strong>
+      <span class="small">Download updated copy to keep forever</span>
+    </div>
+    <div class="flex-row" style="flex:0; gap:5px">
+      <button type="button" class="sm green" onclick="manualSaveNow()">Save Now</button>
+      <button type="button" class="sm navy" onclick="downloadSavedCopy()">Save File</button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="metric-box gold">
+      <span class="metric-label">Total Group Savings</span>
+      <span class="metric-val" id="grpSavings">UGX 0</span>
+    </div>
+    <div class="metric-box navy">
+      <span class="metric-label">Active Loans Out</span>
+      <span class="metric-val" id="grpLoans" style="color:var(--gold)">UGX 0</span>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Fines Collected</span>
+      <span class="metric-val" id="grpFines">UGX 0</span>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Registered Members</span>
+      <span class="metric-val" id="grpCount">0</span>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button type="button" class="active" onclick="openTab('tabMembers', this)">Members</button>
+    <button type="button" id="navDeposit" class="hidden" onclick="openTab('tabDeposit', this)">+ Add Money</button>
+    <button type="button" onclick="openTab('tabLedger', this)">Ledger</button>
+    <button type="button" id="navAdmin" class="hidden" onclick="openTab('tabAdmin', this)">Settings</button>
+  </div>
+
+  <!-- TAB 1: MEMBERS -->
+  <div id="tabMembers">
+    <div id="boxAddMember" class="card passbook-card hidden">
+      <span class="passbook-ribbon">Secretary Tool</span>
+      <h3 style="margin:8px 0">Register New Member</h3>
+      <p class="small" style="margin:0 0 8px">A unique 4-digit PIN is generated automatically.</p>
+      <div class="flex-row">
+        <input type="text" id="inMemName" placeholder="Member Full Name">
+        <input type="tel" id="inMemPhone" placeholder="Phone (07...)">
+      </div>
+      <button type="button" onclick="registerMember()">+ Add Member & Generate 4-Digit PIN</button>
+    </div>
+
+    <div id="boxSyncPrompt" class="banner-info hidden">
+      <div class="flex-between">
+        <span><strong>Phone Sync:</strong> Send latest balances to members via WhatsApp.</span>
+        <button type="button" class="sm wa" onclick="shareSyncLink()">Share Update</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:10px">
+        <h3 style="margin:0; font-size:16px">Members & Savings Chart</h3>
+        <input type="text" id="searchInput" placeholder="Search..." style="width:125px; padding:7px 10px; font-size:13px" onkeyup="renderDashboard()">
+      </div>
+      <div id="membersContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ADD MONEY -->
+  <div id="tabDeposit" class="hidden">
+    <div class="card passbook-card">
+      <span class="passbook-ribbon">Secretary Entry</span>
+      <h3 style="margin:8px 0">Record Member Money</h3>
+
+      <label>Select Member</label>
+      <select id="txMemberSelect"></select>
+
+      <label>Entry Type</label>
+      <select id="txTypeSelect">
+        <option value="deposit">Savings Deposit (Money Brought)</option>
+        <option value="loan">Issue Loan to Member</option>
+        <option value="repayment">Loan Repayment</option>
+        <option value="fine">Record Fine</option>
+        <option value="fine_paid">Fine Payment</option>
+      </select>
+
+      <label>Amount (UGX)</label>
+      <input type="number" id="txAmountInput" inputmode="numeric" placeholder="e.g. 20000">
+
+      <label>Note / Meeting Date (Optional)</label>
+      <input type="text" id="txNoteInput" placeholder="e.g. Week 4 Savings">
+
+      <button type="button" onclick="submitTransaction()">Save Entry to Member Account</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: LEDGER -->
+  <div id="tabLedger" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px; font-size:16px">Group Transaction Log</h3>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Member</th><th>Type</th><th style="text-align:right">UGX</th><th></th></tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: SETTINGS -->
+  <div id="tabAdmin" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px; font-size:16px">Update Committee PINs</h3>
+      <label>General PIN (Chairman & Secretaries - View Only)</label>
+      <input type="tel" id="editGenPinInput" maxlength="4" inputmode="numeric">
+      <label>Secretary Editing PIN (Full Edit/Erase Access)</label>
+      <input type="tel" id="editSecPinInput" maxlength="4" inputmode="numeric">
+      <button type="button" onclick="saveUpdatedPins()">Update Group PINs</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px; font-size:16px">Sync & Backup Records</h3>
+      <p class="small">Generate a WhatsApp update link so members see new deposits on their own phones, or copy/restore a backup.</p>
+      <button type="button" class="wa" onclick="shareSyncLink()">Send Live Sync Link via WhatsApp</button>
+      <button type="button" class="navy" onclick="downloadSavedCopy()">Download Saved Kwagala File</button>
+      <button type="button" class="ghost" onclick="copyBackupText()">Copy Backup Code</button>
+      <textarea id="restoreArea" rows="3" placeholder="Paste backup code here to restore..." style="margin-top:8px"></textarea>
+      <button type="button" class="ghost" onclick="restoreFromText()">Restore From Code</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px; font-size:16px; color:var(--red)">Reset Group System</h3>
+      <button type="button" class="red" onclick="wipeSystem()">Erase All Group Data (Tap Twice)</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMBEDDED DATA BLOCK (Used when exporting a saved standalone HTML copy) -->
+<script id="embeddedStateData" type="application/json">null</script>
+
+<script>
+const DB_KEY = 'kwagala_pewosa_v2_db';
+let db = {
+  genPin: '',
+  editPin: '',
+  members: [],
+  txs: []
+};
+
+let activeRole = null;
+let activeMemberId = null;
+let wrongPinCount = 0;
+let lockTimerEnd = 0;
+let doubleTapFlags = {};
+let toastTimeout = null;
+
+// Hide viewer warning immediately once JS executes
+(function() {
+  const warn = document.getElementById('viewerWarning');
+  if (warn) warn.style.display = 'none';
+})();
+
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.classList.remove('hidden');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => box.classList.add('hidden'), 3800);
+}
+
+function formatUGX(val) {
+  return 'UGX ' + Math.round(val || 0).toLocaleString('en-US');
+}
+
+function initApp() {
+  const params = new URLSearchParams(window.location.search);
+  const syncPayload = params.get('sync');
+  let loadedFromExternal = false;
+
+  if (syncPayload) {
+    try {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(syncPayload))));
+      if (decoded && decoded.genPin && Array.isArray(decoded.members)) {
+        db = decoded;
+        saveDB();
+        window.history.replaceState({}, document.title, window.location.pathname);
+        document.getElementById('syncBadge').textContent = '✓ Synced Just Now';
+        document.getElementById('syncBadge').style.color = '#10B981';
+        loadedFromExternal = true;
+      }
+    } catch (e) {}
+  }
+
+  if (!loadedFromExternal) {
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.genPin) {
+          db = parsed;
+          loadedFromExternal = true;
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (!loadedFromExternal) {
+    try {
+      const emb = JSON.parse(document.getElementById('embeddedStateData').textContent);
+      if (emb && emb.genPin) {
+        db = emb;
+        saveDB();
+      }
+    } catch (e) {}
+  }
+
+  if (!db.genPin || !db.editPin) {
+    switchScreen('screenSetup');
+  } else {
+    switchScreen('screenLogin');
+  }
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    const el = document.getElementById('saveStatusText');
+    if (el) {
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      el.textContent = '✓ Saved on Device (' + now + ')';
+    }
+  } catch (e) {
+    showToast('Browser storage restricted — tap "Save File" to keep records.');
+  }
+}
+
+function manualSaveNow() {
+  saveDB();
+  showToast('✓ All Kwagala records saved!');
+}
+
+function downloadSavedCopy() {
+  saveDB();
+  const clone = document.documentElement.cloneNode(true);
+  const dataScript = clone.querySelector('#embeddedStateData');
+  if (dataScript) dataScript.textContent = JSON.stringify(db);
+  const fullHtml = '<!DOCTYPE html>
+' + clone.outerHTML;
+  const blob = new Blob([fullHtml], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Kwagala-Saved.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('✓ Downloaded Kwagala-Saved.html with all balances!');
+}
+
+function switchScreen(id) {
+  ['screenSetup', 'screenLogin', 'screenMember', 'screenGroup'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// 1. Setup Master PINs
+function completeSetup() {
+  const g = document.getElementById('initGenPin').value.replace(/\D/g, '');
+  const e = document.getElementById('initEditPin').value.replace(/\D/g, '');
+  const errBox = document.getElementById('setupError');
+
+  if (g.length !== 4 || e.length !== 4) {
+    errBox.textContent = 'Both PINs must be exactly 4 digits (numbers 0-9).';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  if (g === e) {
+    errBox.textContent = 'The General PIN and Secretary Editing PIN must be different.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  errBox.classList.add('hidden');
+  db.genPin = g;
+  db.editPin = e;
+  saveDB();
+  showToast('✓ PINs saved! Enter your PIN to open.');
+  switchScreen('screenLogin');
+}
+
+// 2. Login Authentication
+function processLogin() {
+  const now = Date.now();
+  const banner = document.getElementById('lockoutBanner');
+  if (now < lockTimerEnd) {
+    const sec = Math.ceil((lockTimerEnd - now) / 1000);
+    banner.textContent = 'Screen locked. Try again in ' + sec + ' seconds.';
+    banner.classList.remove('hidden');
+    return;
+  }
+  banner.classList.add('hidden');
+
+  const pin = document.getElementById('pinEntry').value.replace(/\D/g, '');
+  document.getElementById('pinEntry').value = '';
+
+  if (pin.length !== 4) {
+    banner.textContent = 'Please enter a 4-digit PIN.';
+    banner.classList.remove('hidden');
+    return;
+  }
+
+  if (pin === db.editPin) {
+    wrongPinCount = 0;
+    activeRole = 'edit';
+    launchGroupDashboard();
+  } else if (pin === db.genPin) {
+    wrongPinCount = 0;
+    activeRole = 'general';
+    launchGroupDashboard();
+  } else {
+    const member = db.members.find(m => m.pin === pin);
+    if (member) {
+      wrongPinCount = 0;
+      activeRole = 'member';
+      activeMemberId = member.id;
+      launchMemberPassbook(member);
+    } else {
+      wrongPinCount++;
+      if (wrongPinCount >= 5) {
+        lockTimerEnd = Date.now() + 30000;
+        wrongPinCount = 0;
+        banner.textContent = '5 incorrect PINs. Locked for 30 seconds.';
+      } else {
+        banner.textContent = 'Invalid PIN. ' + (5 - wrongPinCount) + ' attempts remaining.';
+      }
+      banner.classList.remove('hidden');
+    }
+  }
+}
+
+function logout() {
+  activeRole = null;
+  activeMemberId = null;
+  document.getElementById('inlineUnlockBox').classList.add('hidden');
+  switchScreen('screenLogin');
+}
+
+function toggleUnlockBox() {
+  const box = document.getElementById('inlineUnlockBox');
+  box.classList.toggle('hidden');
+  document.getElementById('inlineUnlockError').classList.add('hidden');
+  document.getElementById('inlineEditPinInput').value = '';
+}
+
+function verifyInlineEditPin() {
+  const pin = document.getElementById('inlineEditPinInput').value.replace(/\D/g, '');
+  const err = document.getElementById('inlineUnlockError');
+  if (pin === db.editPin) {
+    document.getElementById('inlineUnlockBox').classList.add('hidden');
+    activeRole = 'edit';
+    launchGroupDashboard();
+    showToast('✓ Secretary Editing Mode Unlocked');
+  } else {
+    err.textContent = 'Wrong Secretary Editing PIN.';
+    err.classList.remove('hidden');
+  }
+}
+
+function computeMemberLedger(memberId) {
+  let savings = 0, loanOut = 0, loanPaid = 0, fines = 0, finesPaid = 0, lastDeposit = null;
+  db.txs.filter(t => t.memberId === memberId).forEach(t => {
+    if (t.type === 'deposit') {
+      savings += t.amount;
+      lastDeposit = formatUGX(t.amount) + ' (' + t.date + ')';
+    } else if (t.type === 'loan') {
+      loanOut += t.amount;
+    } else if (t.type === 'repayment') {
+      loanPaid += t.amount;
+    } else if (t.type === 'fine') {
+      fines += t.amount;
+    } else if (t.type === 'fine_paid') {
+      finesPaid += t.amount;
+    }
+  });
+  return {
+    savings,
+    loanBalance: Math.max(0, loanOut - loanPaid),
+    fineBalance: Math.max(0, fines - finesPaid),
+    finesPaid,
+    lastDeposit
+  };
+}
+
+// 3. Member Private Passbook View
+function launchMemberPassbook(member) {
+  switchScreen('screenMember');
+  const stats = computeMemberLedger(member.id);
+
+  document.getElementById('memViewName').textContent = member.name;
+  document.getElementById('memViewPhone').textContent = member.phone || 'Kireka Group Member';
+  document.getElementById('memViewPinBadge').textContent = 'PIN: ' + member.pin;
+  document.getElementById('memViewSavings').textContent = formatUGX(stats.savings);
+  document.getElementById('memViewLoan').textContent = formatUGX(stats.loanBalance);
+  document.getElementById('memViewLastDep').textContent = stats.lastDeposit || 'No deposit yet';
+
+  const mine = db.txs.filter(t => t.memberId === member.id).slice().reverse();
+  document.getElementById('memViewHistory').innerHTML = mine.length ? mine.map(t => `
+    <tr>
+      <td>${t.date}</td>
+      <td>
+        <strong>${labelTxType(t.type)}</strong>
+        ${t.note ? `<div class="small">${t.note}</div>` : ''}
+      </td>
+      <td style="text-align:right; font-weight:800">${formatUGX(t.amount)}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="3" class="small">No deposits recorded on your account yet.</td></tr>';
+}
+
+// 4. General & Secretary Dashboard
+function launchGroupDashboard() {
+  switchScreen('screenGroup');
+  const isEdit = activeRole === 'edit';
+
+  document.getElementById('roleBadge').textContent = isEdit
+    ? '● Secretary Editing Mode Active'
+    : '● Chairman & Committee View (Read-Only)';
+  document.getElementById('btnUnlockEdit').classList.toggle('hidden', isEdit);
+  document.getElementById('boxAddMember').classList.toggle('hidden', !isEdit);
+  document.getElementById('boxSyncPrompt').classList.toggle('hidden', !isEdit);
+  document.getElementById('navDeposit').classList.toggle('hidden', !isEdit);
+  document.getElementById('navAdmin').classList.toggle('hidden', !isEdit);
+
+  if (isEdit) {
+    document.getElementById('editGenPinInput').value = db.genPin;
+    document.getElementById('editSecPinInput').value = db.editPin;
+  }
+  renderDashboard();
+}
+
+function openTab(tabId, btn) {
+  ['tabMembers', 'tabDeposit', 'tabLedger', 'tabAdmin'].forEach(t => {
+    document.getElementById(t).classList.add('hidden');
+  });
+  document.getElementById(tabId).classList.remove('hidden');
+  document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function createUnique4DigitPin() {
+  const taken = new Set([db.genPin, db.editPin, ...db.members.map(m => m.pin)]);
+  let candidate;
+  do {
+    candidate = String(Math.floor(1000 + Math.random() * 9000));
+  } while (taken.has(candidate));
+  return candidate;
+}
+
+function registerMember() {
+  const name = document.getElementById('inMemName').value.trim();
+  const phone = document.getElementById('inMemPhone').value.trim();
+  if (!name) return showToast('Please enter the member’s name.');
+
+  const newPin = createUnique4DigitPin();
+  db.members.push({
+    id: 'mem_' + Date.now(),
+    name,
+    phone,
+    pin: newPin
+  });
+  saveDB();
+
+  document.getElementById('inMemName').value = '';
+  document.getElementById('inMemPhone').value = '';
+  renderDashboard();
+  showToast('✓ Added ' + name + ' • PIN: ' + newPin);
+}
+
+function regenerateMemberPin(id) {
+  const m = db.members.find(x => x.id === id);
+  if (!m) return;
+  m.pin = createUnique4DigitPin();
+  saveDB();
+  renderDashboard();
+  showToast('New PIN for ' + m.name + ': ' + m.pin);
+}
+
+function deleteMember(id) {
+  if (!requireDoubleTap('del_m_' + id, 'Tap Remove again to delete this member.')) return;
+  db.members = db.members.filter(m => m.id !== id);
+  db.txs = db.txs.filter(t => t.memberId !== id);
+  saveDB();
+  renderDashboard();
+  showToast('Member removed.');
+}
+
+function submitTransaction() {
+  const memberId = document.getElementById('txMemberSelect').value;
+  const type = document.getElementById('txTypeSelect').value;
+  const amount = parseFloat(document.getElementById('txAmountInput').value);
+  const note = document.getElementById('txNoteInput').value.trim();
+
+  if (!memberId) return showToast('Please register a member first.');
+  if (!amount || amount <= 0) return showToast('Enter a valid UGX amount.');
+
+  const tx = {
+    id: 'tx_' + Date.now(),
+    memberId,
+    type,
+    amount,
+    note,
+    date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+  };
+  db.txs.push(tx);
+  saveDB();
+
+  document.getElementById('txAmountInput').value = '';
+  document.getElementById('txNoteInput').value = '';
+  renderDashboard();
+
+  const member = db.members.find(m => m.id === memberId);
+  showToast('✓ Saved ' + formatUGX(amount) + ' for ' + (member ? member.name : 'Member'));
+}
+
+function removeTransaction(id) {
+  if (!requireDoubleTap('del_tx_' + id, 'Tap X again to erase this entry.')) return;
+  db.txs = db.txs.filter(t => t.id !== id);
+  saveDB();
+  renderDashboard();
+  showToast('Entry deleted.');
+}
+
+function labelTxType(type) {
+  return {
+    deposit: 'Savings Deposit',
+    loan: 'Loan Issued',
+    repayment: 'Loan Repayment',
+    fine: 'Fine Charged',
+    fine_paid: 'Fine Paid'
+  }[type] || type;
+}
+
+function cleanPhoneUG(raw) {
+  let p = (raw || '').replace(/\D/g, '');
+  if (p.startsWith('0')) p = '256' + p.slice(1);
+  return p;
+}
+
+function buildSyncURL() {
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(db))));
+  return window.location.origin + window.location.pathname + '?sync=' + encoded;
+}
+
+function sendPinViaWhatsApp(id) {
+  const member = db.members.find(m => m.id === id);
+  if (!member) return;
+  const stats = computeMemberLedger(member.id);
+  const text = 'Hello *' + member.name + '*,
+Welcome to *KWAGALA PEWOSA KIREKA*.
+
+Your private 4-digit Passbook PIN is: *' + member.pin + '*
+Current Savings Balance: *' + formatUGX(stats.savings) + '*
+Loan Balance: *' + formatUGX(stats.loanBalance) + '*';
+  window.open('https://wa.me/' + cleanPhoneUG(member.phone) + '?text=' + encodeURIComponent(text), '_blank');
+}
+
+function shareSyncLink() {
+  const link = buildSyncURL();
+  const text = '*KWAGALA PEWOSA KIREKA - UPDATED RECORDS*
+Tap the link below and enter your 4-digit PIN to check your latest balance:
+' + link;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+function renderDashboard() {
+  const isEdit = activeRole === 'edit';
+  const filter = (document.getElementById('searchInput').value || '').toLowerCase();
+
+  let totalSavings = 0, totalLoans = 0, totalFines = 0;
+  const enriched = db.members.map(m => {
+    const s = computeMemberLedger(m.id);
+    totalSavings += s.savings;
+    totalLoans += s.loanBalance;
+    totalFines += s.finesPaid;
+    return { ...m, ...s };
+  });
+
+  document.getElementById('grpSavings').textContent = formatUGX(totalSavings);
+  document.getElementById('grpLoans').textContent = formatUGX(totalLoans);
+  document.getElementById('grpFines').textContent = formatUGX(totalFines);
+  document.getElementById('grpCount').textContent = db.members.length;
+
+  document.getElementById('txMemberSelect').innerHTML = db.members.map(m =>
+    '<option value="' + m.id + '">' + m.name + '</option>'
+  ).join('');
+
+  const highest = Math.max(1, ...enriched.map(x => x.savings));
+  const list = enriched.filter(m => m.name.toLowerCase().includes(filter));
+
+  document.getElementById('membersContainer').innerHTML = list.length ? list.map(m => {
+    const widthPct = Math.round((m.savings / highest) * 100);
+    return `
+      <div class="member-item">
+        <div class="flex-between">
+          <strong style="font-size:15px">${m.name}</strong>
+          <span class="pill">${formatUGX(m.savings)}</span>
+        </div>
+        <div class="chart-track"><div class="chart-fill" style="width:${widthPct}%"></div></div>
+        <div class="flex-between small">
+          <span>Loan: <strong>${formatUGX(m.loanBalance)}</strong></span>
+          ${isEdit ? `<span>PIN: <strong style="color:var(--gold)">${m.pin}</strong></span>` : `<span>${m.phone || ''}</span>`}
+        </div>
+        ${isEdit ? `
+          <div class="flex-row" style="margin-top:9px">
+            <button type="button" class="sm wa" onclick="sendPinViaWhatsApp('${m.id}')">WhatsApp PIN</button>
+            <button type="button" class="sm ghost" onclick="regenerateMemberPin('${m.id}')">New PIN</button>
+            <button type="button" class="sm red" onclick="deleteMember('${m.id}')">Remove</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('') : '<p class="small">No members registered yet.</p>';
+
+  const txsRev = db.txs.slice().reverse();
+  document.getElementById('ledgerBody').innerHTML = txsRev.length ? txsRev.map(t => {
+    const mem = db.members.find(x => x.id === t.memberId);
+    return `
+      <tr>
+        <td>${t.date}</td>
+        <td><strong>${mem ? mem.name : 'Removed'}</strong></td>
+        <td>${labelTxType(t.type)}</td>
+        <td style="text-align:right; font-weight:700">${formatUGX(t.amount)}</td>
+        <td style="text-align:right">
+          ${isEdit ? `<button type="button" class="sm red" onclick="removeTransaction('${t.id}')">✕</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="5" class="small">No transactions recorded yet.</td></tr>';
+}
+
+function requireDoubleTap(key, warningMsg) {
+  if (doubleTapFlags[key]) {
+    delete doubleTapFlags[key];
+    return true;
+  }
+  doubleTapFlags[key] = true;
+  showToast(warningMsg);
+  setTimeout(() => delete doubleTapFlags[key], 5000);
+  return false;
+}
+
+function saveUpdatedPins() {
+  const g = document.getElementById('editGenPinInput').value.replace(/\D/g, '');
+  const e = document.getElementById('editSecPinInput').value.replace(/\D/g, '');
+  if (g.length !== 4 || e.length !== 4 || g === e) {
+    return showToast('Both PINs must be different 4-digit numbers.');
+  }
+  db.genPin = g;
+  db.editPin = e;
+  saveDB();
+  showToast('✓ Committee PINs updated!');
+}
+
+function copyBackupText() {
+  const str = JSON.stringify(db);
+  document.getElementById('restoreArea').value = str;
+  if (navigator.clipboard) navigator.clipboard.writeText(str);
+  showToast('✓ Backup code copied!');
+}
+
+function restoreFromText() {
+  const raw = document.getElementById('restoreArea').value.trim();
+  if (!raw) return showToast('Paste backup code first.');
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed.genPin || !parsed.editPin || !Array.isArray(parsed.members)) throw new Error();
+    db = parsed;
+    saveDB();
+    renderDashboard();
+    showToast('✓ Group records restored!');
+  } catch (e) {
+    showToast('Invalid backup code.');
+  }
+}
+
+function wipeSystem() {
+  if (!requireDoubleTap('wipe_all', 'DANGER: Tap Erase All again to wipe all data.')) return;
+  localStorage.removeItem(DB_KEY);
+  location.reload();
+}
+
+initApp();
+</script>
+</body>
+</html>
